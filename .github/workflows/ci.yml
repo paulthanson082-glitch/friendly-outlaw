@@ -72,13 +72,22 @@ jobs:
 
       - name: Deploy to Firebase
         run: |
-          cd backend/functions
-          firebase deploy --token ${{ secrets.FIREBASE_TOKEN }} --only functions
+          if [ -z "$FIREBASE_TOKEN" ]; then
+            echo "Skipping Firebase deployment because FIREBASE_TOKEN is not configured."
+            exit 0
+          fi
+          firebase deploy --project adult-joke-bot --token "$FIREBASE_TOKEN" --only functions
         env:
-          FIREBASE_PROJECT: adult-joke-bot
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
 
       - name: Deploy to Vercel
         run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Skipping Vercel deployment because VERCEL_TOKEN is not configured."
+            exit 0
+          fi
           npm install -g vercel
-          vercel deploy --prod --token ${{ secrets.VERCEL_TOKEN }}
+          vercel deploy --prod --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         working-directory: frontend
